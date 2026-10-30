@@ -1,6 +1,8 @@
 import customtkinter as ctk
 import cv2
+import tkinter.ttk as ttk
 
+from screens.historial_screen import HistorialScreen
 from PIL import Image, ImageTk
 
 from screens.registro_screen import RegistroScreen
@@ -18,7 +20,7 @@ class MainScreen(ctk.CTk):
         # =========================
 
         self.title("Sistema de Baños")
-        self.geometry("1280x800")
+        self.geometry("1280x900")
         self.resizable(False, False)
 
         self.protocol(
@@ -210,7 +212,7 @@ class MainScreen(ctk.CTk):
 
         ctk.CTkButton(
             botones,
-            text="Usuarios",
+            text="Lista usuarios",
             command=self.mostrar_usuarios
         ).pack(
             side="left",
@@ -261,10 +263,6 @@ class MainScreen(ctk.CTk):
             expand=True
         )
 
-    # =========================
-    # USUARIOS
-    # =========================
-
     def mostrar_usuarios(self):
 
         self.limpiar_panel()
@@ -279,48 +277,118 @@ class MainScreen(ctk.CTk):
 
         clientes = obtener_clientes()
 
+        tabla_frame = ctk.CTkFrame(
+            self.contenido_panel
+        )
+
+        tabla_frame.pack(
+            fill="both",
+            expand=True,
+            padx=20,
+            pady=10
+        )
+
+        scrollbar = ttk.Scrollbar(
+            tabla_frame,
+            orient="vertical"
+        )
+
+        tabla = ttk.Treeview(
+            tabla_frame,
+            columns=(
+                "id",
+                "nombre",
+                "fecha"
+            ),
+            show="headings",
+            yscrollcommand=scrollbar.set,
+            height=5
+        )
+
+        scrollbar.config(
+            command=tabla.yview
+        )
+
+        tabla.heading(
+            "id",
+            text="ID"
+        )
+
+        tabla.heading(
+            "nombre",
+            text="Nombre"
+        )
+
+        tabla.heading(
+            "fecha",
+            text="Fecha Registro"
+        )
+
+        tabla.column(
+            "id",
+            width=80,
+            anchor="center"
+        )
+
+        tabla.column(
+            "nombre",
+            width=300,
+            anchor="center"
+        )
+
+        tabla.column(
+            "fecha",
+            width=180,
+            anchor="center"
+        )
+
+        tabla.pack(
+            side="left",
+            fill="both",
+            expand=True
+        )
+
+        scrollbar.pack(
+            side="right",
+            fill="y"
+        )
+
         for cliente in clientes:
 
-            texto = (
-                f"ID: {cliente[0]} | "
-                f"Nombre: {cliente[1]} | "
-                f"Usuario: {cliente[2]}"
+            tabla.insert(
+                "",
+                "end",
+                values=(
+                    cliente[0],
+                    cliente[1],
+                    cliente[4]
+                )
             )
-
-            ctk.CTkLabel(
-                self.contenido_panel,
-                text=texto
-            ).pack(anchor="w", padx=20)
 
         ctk.CTkButton(
             self.contenido_panel,
             text="Volver al menú",
             command=self.mostrar_menu
-        ).pack(pady=10)
-
+        ).pack(
+            pady=10
+        )
     # =========================
     # HISTORIAL
     # =========================
 
     def mostrar_historial(self):
-
+    
         self.limpiar_panel()
 
-        titulo = ctk.CTkLabel(
+        pantalla = HistorialScreen(
             self.contenido_panel,
-            text="HISTORIAL",
-            font=("Arial", 22, "bold")
+            volver=self.mostrar_menu
         )
 
-        titulo.pack(
-            pady=20
+        pantalla.pack(
+            fill="both",
+            expand=True
         )
-
-        ctk.CTkButton(
-            self.contenido_panel,
-            text="Volver al menú",
-            command=self.mostrar_menu
-        ).pack()
 
     # =========================
     # CERRAR APLICACIÓN
