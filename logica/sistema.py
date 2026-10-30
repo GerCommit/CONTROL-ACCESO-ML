@@ -110,7 +110,20 @@ class Sistema:
                 )
                 datos["atencion_registrada"] = True
 
-            identidad = datos["identidad"]
+            if datos["nombre"] is None:
+
+                cliente = obtener_cliente_por_rostro(
+                    datos["identidad"]
+                )
+
+                if cliente:
+                    datos["nombre"] = cliente[1]
+
+            identidad = (
+                datos["nombre"]
+                if datos["nombre"]
+                else datos["identidad"]
+            )
 
             cv2.rectangle(
                 frame,

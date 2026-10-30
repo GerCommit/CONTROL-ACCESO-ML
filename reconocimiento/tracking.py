@@ -30,7 +30,8 @@ class Tracker:
         self.personas[id_persona] = {
             "id":id_persona,
             "centro": centro,
-            "identidad": "Desconocido",
+            "identidad": "Analizando...",
+            "nombre": None, 
             "reconocido": False,
             "atencion_registrada": False,
             "ultima_vez_visto": ahora,

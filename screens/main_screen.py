@@ -6,7 +6,7 @@ from PIL import Image, ImageTk
 from screens.registro_screen import RegistroScreen
 from screens.actividad_screen import ActividadScreen
 from logica.sistema import Sistema
-
+from base_datos.clientes import obtener_clientes
 
 class MainScreen(ctk.CTk):
 
@@ -275,15 +275,28 @@ class MainScreen(ctk.CTk):
             font=("Arial", 22, "bold")
         )
 
-        titulo.pack(
-            pady=20
-        )
+        titulo.pack(pady=10)
+
+        clientes = obtener_clientes()
+
+        for cliente in clientes:
+
+            texto = (
+                f"ID: {cliente[0]} | "
+                f"Nombre: {cliente[1]} | "
+                f"Usuario: {cliente[2]}"
+            )
+
+            ctk.CTkLabel(
+                self.contenido_panel,
+                text=texto
+            ).pack(anchor="w", padx=20)
 
         ctk.CTkButton(
             self.contenido_panel,
             text="Volver al menú",
             command=self.mostrar_menu
-        ).pack()
+        ).pack(pady=10)
 
     # =========================
     # HISTORIAL

@@ -1,7 +1,8 @@
 from base_datos.conexion import conectar
+from datetime import datetime
 
 
-PRECIO_CASUAL = 1.00
+PRECIO_CASUAL = 2.50
 
 
 # Función: crear la tabla de atenciones
@@ -30,10 +31,22 @@ def registrar_atencion(id_cliente=None):
 
     monto = 0.0 if id_cliente is not None else PRECIO_CASUAL
 
+    fecha_hora = datetime.now().strftime(
+    "%Y-%m-%d %H:%M:%S"
+    )
     cursor.execute("""
-        INSERT INTO atenciones (id_cliente, monto)
-        VALUES (?, ?)
-    """, (id_cliente, monto))
+        INSERT INTO atenciones (
+        id_cliente,
+        fecha_hora,
+        monto
+        )
+        VALUES (?, ?, ?)
+    """, (
+        id_cliente, 
+        fecha_hora,
+        monto
+        )
+    )
 
     conexion.commit()
     conexion.close()
@@ -54,3 +67,41 @@ def obtener_recaudacion_hoy():
     conexion.close()
 
     return recaudacion
+
+# Función: obtener atenciones de usuarios registrados hoy
+def obtener_usuarios_hoy():
+
+    conexion = conectar()
+    cursor = conexion.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*)
+        FROM atenciones
+        WHERE id_cliente IS NOT NULL
+        AND DATE(fecha_hora) = DATE('now', 'localtime')
+    """)
+
+    total = cursor.fetchone()[0]
+
+    conexion.close()
+
+    return total
+
+# Función: obtener atenciones de usuarios casuales hoy
+def obtener_desconocidos_hoy():
+
+    conexion = conectar()
+    cursor = conexion.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*)
+        FROM atenciones
+        WHERE id_cliente IS NULL
+        AND DATE(fecha_hora) = DATE('now', 'localtime')
+    """)
+
+    total = cursor.fetchone()[0]
+
+    conexion.close()
+
+    return total

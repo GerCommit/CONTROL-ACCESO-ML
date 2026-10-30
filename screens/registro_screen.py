@@ -2,6 +2,7 @@ import customtkinter as ctk
 import os
 import shutil
 
+from reconocimiento.reconocimiento import EMBEDDINGS_GUARDADOS
 from tkinter import filedialog, messagebox
 from base_datos.clientes import (
     registrar_cliente,
@@ -266,6 +267,9 @@ class RegistroScreen(ctk.CTkFrame):
             id_cliente,
             embedding.tobytes()
         )
+        EMBEDDINGS_GUARDADOS[
+            usuario_rostro
+        ] = embedding
 
         # =========================
         # MENSAJE

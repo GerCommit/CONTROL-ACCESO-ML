@@ -1,4 +1,9 @@
 import customtkinter as ctk
+from base_datos import (
+    obtener_usuarios_hoy,
+    obtener_desconocidos_hoy,
+    obtener_recaudacion_hoy
+)
 
 
 class ActividadScreen(ctk.CTkFrame):
@@ -145,4 +150,39 @@ class ActividadScreen(ctk.CTkFrame):
         ).pack(
             side = "left",
             pady=15
+        )
+        self.actualizar_datos()
+
+
+    def actualizar_datos(self):
+        print("ACTUALIZANDO")
+
+        usuarios = obtener_usuarios_hoy()
+
+        desconocidos = obtener_desconocidos_hoy()
+
+        monto = obtener_recaudacion_hoy()
+
+
+        print(
+            usuarios,
+            desconocidos,
+            monto
+        )
+
+        self.label_usuarios.configure(
+            text=str(usuarios)
+        )
+
+        self.label_desconocidos.configure(
+            text=str(desconocidos)
+        )
+
+        self.label_monto.configure(
+            text=f"S/ {monto:.2f}"
+        )
+
+        self.after(
+            5000,
+            self.actualizar_datos
         )

@@ -21,7 +21,8 @@ app.prepare(
 
 modelo_deteccion = app.models["detection"]
 modelo_reconocimiento = app.models["recognition"]
-
+# Caché de embeddings en memoria
+EMBEDDINGS_GUARDADOS = {}
 
 # =============================
 # Obtener embedding
@@ -83,7 +84,18 @@ def obtener_embedding(imagen):
         )
 
         return None
+    
+# =============================
+# CARGAR EMBEDDING DE LA BD
+# =============================
+def cargar_embeddings():
+    global EMBEDDINGS_GUARDADOS
 
+    EMBEDDINGS_GUARDADOS = obtener_embeddings_guardados()
+
+    print(
+        f"Embeddings cargados: {len(EMBEDDINGS_GUARDADOS)}"
+    )
 
 # =============================
 # Detectar caras
@@ -240,10 +252,8 @@ def reconocer_usuario(
             float("inf")
         )
 
-    embeddings_guardados = (
-        obtener_embeddings_guardados()
-    )
-
+    embeddings_guardados = EMBEDDINGS_GUARDADOS
+    
     if not embeddings_guardados:
 
         return (

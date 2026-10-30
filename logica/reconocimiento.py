@@ -128,7 +128,12 @@ class GestorReconocimiento:
         )
 
         datos["identidad"] = mejor_usuario
-        datos["reconocido"] = True
+
+        if mejor_usuario != "Desconocido":
+            datos["reconocido"] = True
+        else:
+            datos["identidad"] = "Desconocido"
+            datos["reconocido"] = True
 
         datos[
             "embeddings_temporales"
