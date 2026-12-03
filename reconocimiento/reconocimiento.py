@@ -89,13 +89,26 @@ def obtener_embedding(imagen):
 # CARGAR EMBEDDING DE LA BD
 # =============================
 def cargar_embeddings():
-    global EMBEDDINGS_GUARDADOS
 
-    EMBEDDINGS_GUARDADOS = obtener_embeddings_guardados()
+    # Se actualiza el mismo diccionario para que las
+    # referencias ya importadas vean los cambios.
+    EMBEDDINGS_GUARDADOS.clear()
+
+    EMBEDDINGS_GUARDADOS.update(
+        obtener_embeddings_guardados()
+    )
 
     print(
         f"Embeddings cargados: {len(EMBEDDINGS_GUARDADOS)}"
     )
+
+
+# =============================
+# Agregar embedding a la caché
+# =============================
+def agregar_embedding_cache(usuario, embedding):
+
+    EMBEDDINGS_GUARDADOS[usuario] = embedding
 
 # =============================
 # Detectar caras

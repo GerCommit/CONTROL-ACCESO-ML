@@ -16,8 +16,58 @@ def crear_tabla_clientes():
         )
     """)
 
+    # Un mismo identificador de rostro no puede pertenecer a dos
+    # clientes: la caché de reconocimiento se indexa por ese valor.
+    cursor.execute("""
+        SELECT usuario_rostro
+        FROM clientes
+        GROUP BY usuario_rostro
+        HAVING COUNT(*) > 1
+    """)
+
+    duplicados = cursor.fetchall()
+
+    if duplicados:
+
+        print(
+            "ADVERTENCIA: existen usuario_rostro duplicados. "
+            "No se creará el índice único."
+        )
+
+        cursor.execute("""
+            CREATE INDEX IF NOT EXISTS idx_clientes_usuario_rostro
+            ON clientes(usuario_rostro)
+        """)
+
+    else:
+
+        cursor.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_clientes_usuario_rostro_unico
+            ON clientes(usuario_rostro)
+        """)
+
     conexion.commit()
     conexion.close()
+
+
+# Función: obtener los identificadores de rostro ya usados
+def obtener_identificadores_rostro():
+    conexion = conectar()
+    cursor = conexion.cursor()
+
+    cursor.execute("""
+        SELECT usuario_rostro
+        FROM clientes
+    """)
+
+    identificadores = {
+        fila[0]
+        for fila in cursor.fetchall()
+    }
+
+    conexion.close()
+
+    return identificadores
 
 
 # Función: registrar un cliente

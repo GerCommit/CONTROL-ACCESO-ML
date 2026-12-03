@@ -47,6 +47,7 @@ Estructura del proyecto
 PROYECTO_BANOS/
 │
 ├── main.py
+├── config.py
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
@@ -54,12 +55,18 @@ PROYECTO_BANOS/
 ├── screens/
 │   ├── main_screen.py
 │   ├── registro_screen.py
-│   └── actividad_screen.py
+│   ├── actividad_screen.py
+│   ├── historial_screen.py
+│   └── theme.py
 │
 ├── logica/
 │   ├── sistema.py
+│   ├── worker_camara.py
 │   ├── reconocimiento.py
 │   ├── atencion.py
+│   ├── historial.py
+│   ├── registro.py
+│   ├── usuarios.py
 │   └── zona.py
 │
 ├── reconocimiento/

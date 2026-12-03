@@ -1,4 +1,4 @@
-PRECIO_CASUAL = 1.00
+PRECIO_CASUAL = 2.50
 
 
 # Función: determinar el tipo de atención

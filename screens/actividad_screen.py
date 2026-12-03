@@ -1,9 +1,9 @@
 import customtkinter as ctk
-from base_datos import (
-    obtener_usuarios_hoy,
-    obtener_desconocidos_hoy,
-    obtener_recaudacion_hoy
-)
+
+from datetime import datetime
+
+from logica.actividad import obtener_resumen_hoy
+from screens import theme
 
 
 class ActividadScreen(ctk.CTkFrame):
@@ -15,174 +15,203 @@ class ActividadScreen(ctk.CTkFrame):
             fg_color="transparent"
         )
 
+        self._after_id = None
+
         # =========================
-        # TÍTULO
+        # ENCABEZADO
         # =========================
 
-        titulo = ctk.CTkLabel(
+        encabezado = theme.Encabezado(
             self,
-            text="Actividad",
-            font=("Arial", 22, "bold")
+            "Actividad de hoy",
+            "Resumen del servicio en tiempo real."
         )
 
-        titulo.pack(
-            pady=(10, 15)
+        encabezado.pack(
+            fill="x",
+            pady=(0, 10)
         )
 
+        self.etiqueta_hora = theme.etiqueta_estado(
+            encabezado.derecha,
+            "Actualizando...",
+            theme.COLORES["primario"],
+            theme.COLORES["primario_suave"]
+        )
+
+        self.etiqueta_hora.pack()
+
         # =========================
-        # CONTENEDOR
+        # TARJETAS
         # =========================
 
-        contenedor = ctk.CTkFrame(
+        fila = ctk.CTkFrame(
             self,
             fg_color="transparent"
         )
 
-        contenedor.pack()
-
-        # =========================
-        # USUARIOS
-        # =========================
-
-        tarjeta_usuarios = ctk.CTkFrame(
-            contenedor
+        fila.pack(
+            fill="x"
         )
 
-        tarjeta_usuarios.pack(
-            side="left",
-            padx=10
+        fila.grid_rowconfigure(
+            0,
+            minsize=108
         )
 
-        ctk.CTkLabel(
+        tarjeta_usuarios = theme.TarjetaEstadistica(
+            fila,
+            "U",
+            "Usuarios registrados",
+            theme.COLORES["primario"],
+            theme.COLORES["primario_suave"]
+        )
+
+        tarjeta_desconocidos = theme.TarjetaEstadistica(
+            fila,
+            "?",
+            "Usuarios casuales",
+            theme.COLORES["ambar"],
+            theme.COLORES["ambar_suave"]
+        )
+
+        tarjeta_monto = theme.TarjetaEstadistica(
+            fila,
+            "S/",
+            "Recaudación del día",
+            theme.COLORES["verde"],
+            theme.COLORES["verde_suave"]
+        )
+
+        tarjetas = [
             tarjeta_usuarios,
-            text="Usuarios",
-            font=("Arial", 16, "bold")
+            tarjeta_desconocidos,
+            tarjeta_monto
+        ]
+
+        for columna, tarjeta in enumerate(tarjetas):
+
+            fila.grid_columnconfigure(
+                columna,
+                weight=1,
+                uniform="actividad"
+            )
+
+            tarjeta.grid(
+                row=0,
+                column=columna,
+                sticky="nsew",
+                padx=(0, 6) if columna < len(tarjetas) - 1 else 0
+            )
+
+        self.label_usuarios = tarjeta_usuarios.valor
+        self.label_desconocidos = tarjeta_desconocidos.valor
+        self.label_monto = tarjeta_monto.valor
+
+        # =========================
+        # PIE
+        # =========================
+
+        pie = ctk.CTkFrame(
+            self,
+            fg_color="transparent"
+        )
+
+        pie.pack(
+            fill="x",
+            pady=(10, 0)
+        )
+
+        theme.boton_secundario(
+            pie,
+            "Volver al menú",
+            volver
         ).pack(
-            padx=30,
-            pady=(10, 5)
-        )
-
-        self.label_usuarios = ctk.CTkLabel(
-            tarjeta_usuarios,
-            text="0",
-            font=("Arial", 25, "bold")
-        )
-
-        self.label_usuarios.pack(
-            padx=30,
-            pady=(0, 10)
-        )
-
-        # =========================
-        # DESCONOCIDOS
-        # =========================
-
-        tarjeta_desconocidos = ctk.CTkFrame(
-            contenedor
-        )
-
-        tarjeta_desconocidos.pack(
-            side="left",
-            padx=10
+            side="left"
         )
 
         ctk.CTkLabel(
-            tarjeta_desconocidos,
-            text="Desconocidos",
-            font=("Arial", 16, "bold")
+            pie,
+            text="Los datos se actualizan automáticamente cada 5 segundos.",
+            font=theme.FUENTES["pequena"],
+            text_color=theme.COLORES["texto_suave"]
         ).pack(
-            padx=30,
-            pady=(10, 5)
-        )
-
-        self.label_desconocidos = ctk.CTkLabel(
-            tarjeta_desconocidos,
-            text="0",
-            font=("Arial", 25, "bold")
-        )
-
-        self.label_desconocidos.pack(
-            padx=30,
-            pady=(0, 10)
-        )
-
-        # =========================
-        # RECAUDACIÓN
-        # =========================
-
-        tarjeta_monto = ctk.CTkFrame(
-            contenedor
-        )
-
-        tarjeta_monto.pack(
             side="left",
-            padx=10
+            padx=(12, 0)
         )
 
-        ctk.CTkLabel(
-            tarjeta_monto,
-            text="Monto",
-            font=("Arial", 16, "bold")
-        ).pack(
-            padx=30,
-            pady=(10, 5)
-        )
-
-        self.label_monto = ctk.CTkLabel(
-            tarjeta_monto,
-            text="S/ 0.00",
-            font=("Arial", 25, "bold")
-        )
-
-        self.label_monto.pack(
-            padx=30,
-            pady=(0, 10)
-        )
-
-        # =========================
-        # VOLVER
-        # =========================
-
-        ctk.CTkButton(
-            contenedor,
-            text="Volver al menú",
-            command=volver
-        ).pack(
-            side = "left",
-            pady=15
-        )
         self.actualizar_datos()
 
+    # =========================
+    # ACTUALIZAR DATOS
+    # =========================
 
     def actualizar_datos(self):
-        print("ACTUALIZANDO")
 
-        usuarios = obtener_usuarios_hoy()
+        try:
 
-        desconocidos = obtener_desconocidos_hoy()
+            resumen = obtener_resumen_hoy()
 
-        monto = obtener_recaudacion_hoy()
+            usuarios = resumen["usuarios"]
 
+            desconocidos = resumen["desconocidos"]
 
-        print(
-            usuarios,
-            desconocidos,
-            monto
-        )
+            monto = resumen["monto"]
 
-        self.label_usuarios.configure(
-            text=str(usuarios)
-        )
+            self.label_usuarios.configure(
+                text=str(usuarios)
+            )
 
-        self.label_desconocidos.configure(
-            text=str(desconocidos)
-        )
+            self.label_desconocidos.configure(
+                text=str(desconocidos)
+            )
 
-        self.label_monto.configure(
-            text=f"S/ {monto:.2f}"
-        )
+            self.label_monto.configure(
+                text=f"S/ {monto:.2f}"
+            )
 
-        self.after(
-            5000,
-            self.actualizar_datos
-        )
+            self.etiqueta_hora.configure(
+                text=f"Actualizado {datetime.now().strftime('%H:%M:%S')}"
+            )
+
+        except Exception as error:
+
+            self.etiqueta_hora.configure(
+                text="No se pudo actualizar"
+            )
+
+            print(
+                "ERROR AL ACTUALIZAR ACTIVIDAD:",
+                error
+            )
+
+        finally:
+
+            if self.winfo_exists():
+
+                self._after_id = self.after(
+                    5000,
+                    self.actualizar_datos
+                )
+
+    # =========================
+    # CERRAR PANTALLA
+    # =========================
+
+    def destroy(self):
+
+        if self._after_id is not None:
+
+            try:
+
+                self.after_cancel(
+                    self._after_id
+                )
+
+            except Exception:
+
+                pass
+
+            self._after_id = None
+
+        super().destroy()

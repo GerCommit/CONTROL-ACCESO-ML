@@ -100,7 +100,8 @@ class Sistema:
                 )
 
                 registrar_atencion(
-                    atencion["id_cliente"]
+                    atencion["id_cliente"],
+                    atencion["monto"]
                 )
                 print(
                     "COBRO REGISTRADO |",

@@ -19,15 +19,34 @@ class Camara:
             720
         )
 
+    # Método: indica si la cámara se abrió correctamente
+    def esta_abierta(self):
+
+        return self.camara.isOpened()
+
     # Método: obtiene un frame de la cámara
     def leer(self):
 
-        ret, frame = self.camara.read()
+        if not self.camara.isOpened():
 
-        if ret:
-            frame = cv2.flip(frame, 1)
+            return False, None
 
-        return ret, frame
+        try:
+
+            ret, frame = self.camara.read()
+
+        except cv2.error:
+
+            return False, None
+
+        if not ret or frame is None:
+
+            return False, None
+
+        frame = cv2.flip(frame, 1)
+
+        return True, frame
+
     # Método: muestra las dimensiones de la cámara
     def mostrar_dimensiones(self):
 
@@ -48,4 +67,10 @@ class Camara:
     # Método: libera la cámara
     def cerrar(self):
 
-        self.camara.release()
+        try:
+
+            self.camara.release()
+
+        except Exception:
+
+            pass

@@ -2,13 +2,14 @@ import os
 import cv2
 import numpy as np
 
+from config import RUTA_ROSTROS
 from reconocimiento.reconocimiento import obtener_embedding
 
 
 def generar_embedding(usuario_rostro):
 
     carpeta = os.path.join(
-        "rostros",
+        str(RUTA_ROSTROS),
         usuario_rostro
     )
 

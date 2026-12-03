@@ -10,6 +10,11 @@ __pycache__/
 
 # Base de datos local
 sistema_banos.db
+*.db-wal
+*.db-shm
+
+# Rostros de clientes (datos biométricos)
+rostros/
 
 # Embeddings antiguos
 embeddings.pkl

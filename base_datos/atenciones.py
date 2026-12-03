@@ -2,9 +2,6 @@ from base_datos.conexion import conectar
 from datetime import datetime
 
 
-PRECIO_CASUAL = 2.50
-
-
 # Función: crear la tabla de atenciones
 def crear_tabla_atenciones():
     conexion = conectar()
@@ -20,16 +17,25 @@ def crear_tabla_atenciones():
         )
     """)
 
+    # Índices para las consultas del panel y del historial.
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_atenciones_fecha_hora
+        ON atenciones(fecha_hora)
+    """)
+
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_atenciones_id_cliente
+        ON atenciones(id_cliente)
+    """)
+
     conexion.commit()
     conexion.close()
 
 
 # Función: registrar una atención
-def registrar_atencion(id_cliente=None):
+def registrar_atencion(id_cliente, monto):
     conexion = conectar()
     cursor = conexion.cursor()
-
-    monto = 0.0 if id_cliente is not None else PRECIO_CASUAL
 
     fecha_hora = datetime.now().strftime(
     "%Y-%m-%d %H:%M:%S"

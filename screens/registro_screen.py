@@ -1,15 +1,9 @@
 import customtkinter as ctk
-import os
-import shutil
 
-from reconocimiento.reconocimiento import EMBEDDINGS_GUARDADOS
 from tkinter import filedialog, messagebox
-from base_datos.clientes import (
-    registrar_cliente,
-    obtener_cliente_por_rostro,
-    actualizar_embedding
-)
-from generar_embedding import generar_embedding
+
+from logica.registro import registrar_usuario as registrar_usuario_sistema
+from screens import theme
 
 
 class RegistroScreen(ctk.CTkFrame):
@@ -24,102 +18,213 @@ class RegistroScreen(ctk.CTkFrame):
         self.fotos = []
 
         # =========================
-        # TÍTULO
+        # ENCABEZADO
         # =========================
 
-        titulo = ctk.CTkLabel(
+        encabezado = theme.Encabezado(
             self,
-            text="Registrar usuario",
-            font=("Arial", 22, "bold")
+            "Registrar usuario",
+            "Da de alta un rostro nuevo en el sistema."
         )
 
-        titulo.pack(
-            pady=(10, 5)
+        encabezado.pack(
+            fill="x",
+            pady=(0, 6)
         )
 
+        theme.etiqueta_estado(
+            encabezado.derecha,
+            "Nuevo registro",
+            theme.COLORES["azul"],
+            theme.COLORES["azul_suave"]
+        ).pack()
+
         # =========================
-        # FILA 1
+        # FORMULARIO
         # =========================
 
-        fila_datos = ctk.CTkFrame(
-            self,
+        contenedor = theme.tarjeta(
+            self
+        )
+
+        contenedor.pack(
+            fill="x"
+        )
+
+        formulario = ctk.CTkFrame(
+            contenedor,
             fg_color="transparent"
         )
 
-        fila_datos.pack(
-            pady=5
+        formulario.pack(
+            fill="x",
+            padx=14,
+            pady=8
         )
+
+        formulario.grid_columnconfigure(0, weight=1)
+        formulario.grid_columnconfigure(1, weight=1)
 
         # Nombre
+        ctk.CTkLabel(
+            formulario,
+            text="Nombre del usuario",
+            font=theme.FUENTES["pequena"],
+            text_color=theme.COLORES["texto_suave"],
+            anchor="w"
+        ).grid(
+            row=0,
+            column=0,
+            sticky="w"
+        )
+
         self.nombre_entry = ctk.CTkEntry(
-            fila_datos,
-            width=250,
-            placeholder_text="Nombre del usuario"
+            formulario,
+            height=36,
+            corner_radius=9,
+            placeholder_text="Ej. Juan Pérez",
+            font=theme.FUENTES["cuerpo"],
+            fg_color=theme.COLORES["superficie_alt"],
+            border_color=theme.COLORES["borde"],
+            text_color=theme.COLORES["texto"]
         )
 
-        self.nombre_entry.pack(
-            side="left",
-            padx=5
+        self.nombre_entry.grid(
+            row=1,
+            column=0,
+            sticky="ew",
+            padx=(0, 10),
+            pady=(2, 0)
         )
 
-        # Seleccionar fotos
-        self.boton_fotos = ctk.CTkButton(
-            fila_datos,
-            text="Seleccionar fotos",
-            command=self.seleccionar_fotos
+        # Fotografías
+        ctk.CTkLabel(
+            formulario,
+            text="Fotografías (10)",
+            font=theme.FUENTES["pequena"],
+            text_color=theme.COLORES["texto_suave"],
+            anchor="w"
+        ).grid(
+            row=0,
+            column=1,
+            sticky="w"
+        )
+
+        fila_fotos = ctk.CTkFrame(
+            formulario,
+            fg_color="transparent"
+        )
+
+        fila_fotos.grid(
+            row=1,
+            column=1,
+            sticky="ew",
+            pady=(2, 0)
+        )
+
+        self.boton_fotos = theme.boton_secundario(
+            fila_fotos,
+            "Seleccionar fotos",
+            self.seleccionar_fotos
         )
 
         self.boton_fotos.pack(
-            side="left",
-            padx=5
+            side="left"
         )
 
-        # Contador
         self.contador = ctk.CTkLabel(
-            fila_datos,
-            text="Fotos: 0/10"
+            fila_fotos,
+            text="0 / 10",
+            font=theme.FUENTES["subtitulo"],
+            text_color=theme.COLORES["texto"],
+            anchor="w"
         )
 
         self.contador.pack(
             side="left",
-            padx=5
+            padx=(10, 0)
+        )
+
+        # Progreso
+        self.progreso = ctk.CTkProgressBar(
+            formulario,
+            height=8,
+            corner_radius=4,
+            progress_color=theme.COLORES["primario"],
+            fg_color=theme.COLORES["borde"]
+        )
+
+        self.progreso.set(0)
+
+        self.progreso.grid(
+            row=2,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            pady=(8, 2)
+        )
+
+        self.ayuda = ctk.CTkLabel(
+            formulario,
+            text="Selecciona exactamente 10 fotos del rostro.",
+            font=theme.FUENTES["pequena"],
+            text_color=theme.COLORES["texto_suave"],
+            anchor="w"
+        )
+
+        self.ayuda.grid(
+            row=3,
+            column=0,
+            columnspan=2,
+            sticky="w"
         )
 
         # =========================
-        # FILA 2
+        # PIE
         # =========================
 
-        fila_botones = ctk.CTkFrame(
+        pie = ctk.CTkFrame(
             self,
             fg_color="transparent"
         )
 
-        fila_botones.pack(
-            pady=5
+        pie.pack(
+            fill="x",
+            pady=(6, 0)
         )
 
-        # Registrar
-        self.boton_registrar = ctk.CTkButton(
-            fila_botones,
-            text="Registrar usuario",
-            command=self.registrar_usuario
+        self.boton_registrar = theme.boton_primario(
+            pie,
+            "Registrar usuario",
+            self.registrar_usuario
         )
 
         self.boton_registrar.pack(
-            side="left",
-            padx=5
+            side="left"
         )
 
-        # Volver
-        self.boton_volver = ctk.CTkButton(
-            fila_botones,
-            text="Volver al menú",
-            command=volver
+        self.boton_volver = theme.boton_secundario(
+            pie,
+            "Volver al menú",
+            volver
         )
 
         self.boton_volver.pack(
             side="left",
-            padx=5
+            padx=(8, 0)
+        )
+
+        self.estado = ctk.CTkLabel(
+            pie,
+            text="",
+            font=theme.FUENTES["pequena"],
+            text_color=theme.COLORES["primario"],
+            anchor="w"
+        )
+
+        self.estado.pack(
+            side="left",
+            padx=(12, 0)
         )
 
     # =========================
@@ -137,9 +242,46 @@ class RegistroScreen(ctk.CTkFrame):
 
         self.fotos = list(fotos)
 
+        self.actualizar_estado_fotos()
+
+    # =========================
+    # ESTADO DE LAS FOTOS
+    # =========================
+
+    def actualizar_estado_fotos(self):
+
+        cantidad = len(self.fotos)
+
         self.contador.configure(
-            text=f"Fotos: {len(self.fotos)}/10"
+            text=f"{cantidad} / 10"
         )
+
+        self.progreso.set(
+            min(cantidad / 10, 1)
+        )
+
+        if cantidad == 10:
+
+            self.ayuda.configure(
+                text="✓ 10 fotos listas para registrar.",
+                text_color=theme.COLORES["verde"]
+            )
+
+        elif cantidad == 0:
+
+            self.ayuda.configure(
+                text="Selecciona exactamente 10 fotos del rostro.",
+                text_color=theme.COLORES["texto_suave"]
+            )
+
+        else:
+
+            faltan = 10 - cantidad
+
+            self.ayuda.configure(
+                text=f"Faltan {faltan} fotos para completar el registro.",
+                text_color=theme.COLORES["ambar"]
+            )
 
     # =========================
     # REGISTRAR USUARIO
@@ -156,6 +298,8 @@ class RegistroScreen(ctk.CTkFrame):
                 "Ingrese el nombre del usuario."
             )
 
+            self.nombre_entry.focus_set()
+
             return
 
         if len(self.fotos) != 10:
@@ -168,108 +312,56 @@ class RegistroScreen(ctk.CTkFrame):
             return
 
         # =========================
-        # CARPETA ROSTROS
+        # REGISTRAR EN EL SISTEMA
         # =========================
 
-        carpeta_rostros = "rostros"
+        self.boton_registrar.configure(
+            state="disabled",
+            text="Registrando..."
+        )
 
-        if not os.path.exists(
-            carpeta_rostros
-        ):
+        self.estado.configure(
+            text="Generando reconocimiento facial..."
+        )
 
-            os.makedirs(
-                carpeta_rostros
+        self.update_idletasks()
+
+        try:
+
+            usuario_rostro = registrar_usuario_sistema(
+                nombre,
+                self.fotos
             )
 
-        # =========================
-        # SIGUIENTE USUARIO
-        # =========================
+        except ValueError as error:
 
-        numero = 1
-
-        while os.path.exists(
-            os.path.join(
-                carpeta_rostros,
-                f"usuario{numero}"
-            )
-        ):
-
-            numero += 1
-
-        carpeta_usuario = os.path.join(
-            carpeta_rostros,
-            f"usuario{numero}"
-        )
-
-        os.makedirs(
-            carpeta_usuario
-        )
-
-        # =========================
-        # COPIAR FOTOS
-        # =========================
-
-        for i, foto in enumerate(
-            self.fotos,
-            start=1
-        ):
-
-            extension = os.path.splitext(
-                foto
-            )[1]
-
-            destino = os.path.join(
-                carpeta_usuario,
-                f"foto{i}{extension}"
+            messagebox.showerror(
+                "Error",
+                str(error)
             )
 
-            shutil.copy2(
-                foto,
-                destino
+            return
+
+        except Exception as error:
+
+            messagebox.showerror(
+                "Error",
+                "No se pudo registrar el usuario: "
+                + str(error)
             )
 
-        # =========================
-        # REGISTRAR EN BD
-        # =========================
+            return
 
-        usuario_rostro = (
-            f"usuario{numero}"
-        )
+        finally:
 
-        registrar_cliente(
-            nombre,
-            usuario_rostro
-        )
+            self.boton_registrar.configure(
+                state="normal",
+                text="Registrar usuario"
+            )
 
-        # =========================
-        # GENERAR EMBEDDING
-        # =========================
-
-        embedding = generar_embedding(
-            usuario_rostro
-        )
-
-        # =========================
-        # OBTENER CLIENTE
-        # =========================
-
-        cliente = obtener_cliente_por_rostro(
-            usuario_rostro
-        )
-
-        id_cliente = cliente[0]
-
-        # =========================
-        # GUARDAR EMBEDDING
-        # =========================
-
-        actualizar_embedding(
-            id_cliente,
-            embedding.tobytes()
-        )
-        EMBEDDINGS_GUARDADOS[
-            usuario_rostro
-        ] = embedding
+            self.estado.configure(
+                text=""
+            )
 
         # =========================
         # MENSAJE
@@ -277,10 +369,10 @@ class RegistroScreen(ctk.CTkFrame):
 
         messagebox.showinfo(
             "Registro exitoso",
-            f"Usuario registrado correctamente.\n\n"
+            "Usuario registrado correctamente.\n\n"
             f"Nombre: {nombre}\n"
-            f"Carpeta: usuario{numero}\n"
-            f"Fotos: 10"
+            f"Carpeta: {usuario_rostro}\n"
+            "Fotos: 10"
         )
 
         # =========================
@@ -294,6 +386,4 @@ class RegistroScreen(ctk.CTkFrame):
 
         self.fotos = []
 
-        self.contador.configure(
-            text="Fotos: 0/10"
-        )
+        self.actualizar_estado_fotos()
