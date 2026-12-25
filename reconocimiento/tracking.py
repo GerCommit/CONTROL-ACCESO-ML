@@ -17,7 +17,7 @@ class Tracker:
     def __init__(self):
         self.personas = {}
         self.siguiente_id = 1
-        self.tiempo_perdido = 2
+        self.tiempo_perdido = 10
 
     def crear_persona(self, centro):
 

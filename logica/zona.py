@@ -3,15 +3,15 @@ def obtener_zona(frame):
 
     alto, ancho = frame.shape[:2]
 
-    # La zona ocupa 1/4 del cuadrante inferior derecho
-    ancho_zona = ancho//4
+   # Cuadrado centrado que ocupa 1/8 del área total del frame
+    lado = int(((ancho * alto) / 8) ** 0.5)
 
-    # Coordenadas de la zona
-    x1 = ancho - ancho_zona
-    y1 = 0
+    # Coordenadas de la zona (centrada)
+    x1 = (ancho - lado) // 2
+    y1 = (alto - lado) // 2
 
-    x2 = ancho
-    y2 = alto
+    x2 = x1 + lado
+    y2 = y1 + lado
 
     return x1, y1, x2, y2
 
